@@ -23,11 +23,11 @@ from mcp.server.fastmcp import FastMCP
 mcp = FastMCP("mqmcpserver")
 
 # Change this to point to your mqweb server
-URL_BASE = "https://localhost:9443/ibmmq/rest/v3/admin/"
+URL_BASE = "https://localhost:10443/ibmmq/rest/v3/admin/"
 
 # Change these to a suitable user in your mqweb server
-USER_NAME = "mqreader"
-PASSWORD = "mqreader"
+USER_NAME = "admin"
+PASSWORD = "RadhaKrishna135#"
 
 @mcp.tool()
 async def dspmq() -> str:
@@ -47,8 +47,7 @@ async def dspmq() -> str:
             response.raise_for_status()
             return prettify_dspmq(response.content)
         except Exception as err:
-            print(err)
-            return "Something went wrong!"
+            return f"Error: {str(err)}"
                         
 # Put the output of for each queue manager on its own line, separated by ---                        
 def prettify_dspmq(payload: str) -> str:
@@ -83,8 +82,7 @@ async def runmqsc(qmgr_name: str, mqsc_command: str) -> str:
             response.raise_for_status()
             return prettify_runmqsc(response.content)
         except Exception as err:
-            print(err)
-            return "Something went wrong!"
+            return f"Error: {str(err)}"
             
 # Put the output of each MQSC command on its own line, separated by ---
 # For the moment this will not work against z/OS queue managers which use a slightly different format.
@@ -97,5 +95,5 @@ def prettify_runmqsc(payload: str) -> str:
     return prettifiedOutput    
 
 if __name__ == "__main__":
-    # Initialize and run the server on 127.0.0.1:8000
-    mcp.run(transport='streamable-http')
+    # Initialize and run the server using stdio transport for Claude integration
+    mcp.run()
