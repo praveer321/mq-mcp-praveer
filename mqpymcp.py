@@ -29,7 +29,7 @@ mcp = FastMCP("mqpymcp")
 QUEUE_MANAGER = "QM1"
 CHANNEL = "DEV.ADMIN.SVRCONN"
 HOST = "localhost"
-PORT = "1414"
+PORT = "10414"
 USER = "admin"
 PASSWORD = "RadhaKrishna135#"
 
@@ -382,6 +382,10 @@ def prettify_qstatus_info(qstatus_info, output):
 
         output += "\n"
 
+def main():
+    """Main entry point for the MCP server"""
+    mcp.run()
+
 if __name__ == "__main__":
     # Initialize and run the server using stdio transport for Claude integration
-    mcp.run()
+    main()
