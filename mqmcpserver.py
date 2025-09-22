@@ -92,7 +92,50 @@ def prettify_runmqsc(payload: str) -> str:
     for x in jsonOutput['commandResponse']:
       prettifiedOutput += x['text'][0] + "\n---\n"
     
-    return prettifiedOutput    
+    return prettifiedOutput
+
+@mcp.tool()
+async def dspmqver() -> str:
+    """Display the version of IBM MQ for the current installation
+    """
+    headers = {
+        "Content-Type": "application/json",
+        "ibm-mq-rest-csrf-token": "token"
+    }
+
+    url = URL_BASE + "installation"
+
+    auth = httpx.BasicAuth(username=USER_NAME, password=PASSWORD)
+    async with httpx.AsyncClient(verify=False,auth=auth) as client:
+        try:
+            response = await client.get(url, headers=headers, timeout=30.0)
+            response.raise_for_status()
+            return prettify_dspmqver(response.content)
+        except Exception as err:
+            return f"Error: {str(err)}"
+
+# Put the output of version information in a readable format
+def prettify_dspmqver(payload: str) -> str:
+    jsonOutput = json.loads(payload.decode("utf-8"))
+    prettifiedOutput="\n---\n"
+
+    # Extract installation information
+    if 'installation' in jsonOutput and len(jsonOutput['installation']) > 0:
+        install_info = jsonOutput['installation'][0]
+        prettifiedOutput += f"Installation Name: {install_info.get('name', 'N/A')}\n"
+        prettifiedOutput += f"Version: {install_info.get('version', 'N/A')}\n"
+        prettifiedOutput += f"Level: {install_info.get('level', 'N/A')}\n"
+        prettifiedOutput += f"Modification: {install_info.get('modification', 'N/A')}\n"
+        prettifiedOutput += f"Fix Pack: {install_info.get('fixPack', 'N/A')}\n"
+        if 'installationPath' in install_info:
+            prettifiedOutput += f"Installation Path: {install_info['installationPath']}\n"
+        if 'dataPath' in install_info:
+            prettifiedOutput += f"Data Path: {install_info['dataPath']}\n"
+    else:
+        prettifiedOutput += "No installation information available\n"
+
+    prettifiedOutput += "---\n"
+    return prettifiedOutput
 
 if __name__ == "__main__":
     # Initialize and run the server using stdio transport for Claude integration
